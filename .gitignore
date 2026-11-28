@@ -1,0 +1,7 @@
+# Secrets & runtime state — nooit committen
+config.json
+state.json
+bridge.log
+*.log
+__pycache__/
+*.pyc

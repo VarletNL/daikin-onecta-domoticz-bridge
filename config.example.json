@@ -1,0 +1,11 @@
+{
+ "_comment": "Copy this file to config.json and fill in the values. NEVER commit config.json (it is in .gitignore): the bridge writes the rotated refresh token back into it.",
+ "client_id": "FILL_IN",
+ "client_secret": "FILL_IN",
+ "refresh_token": "FILL_IN",
+ "domoticz_url": "http://127.0.0.1:8080",
+ "domoticz_user": "user",
+ "domoticz_pass": "password",
+ "domoticz_hw_idx": 0,
+ "poll_seconds": 600
+}

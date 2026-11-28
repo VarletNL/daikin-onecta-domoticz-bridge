@@ -1,0 +1,14 @@
+[Unit]
+Description=Daikin Onecta <-> Domoticz bridge
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/daikin-bridge/daikin_domoticz_bridge.py
+WorkingDirectory=%h/daikin-bridge
+Restart=always
+RestartSec=60
+StandardOutput=append:%h/daikin-bridge/bridge.log
+StandardError=append:%h/daikin-bridge/bridge.log
+
+[Install]
+WantedBy=default.target
