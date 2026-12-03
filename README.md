@@ -64,6 +64,8 @@ Existing devices are recognized and reused after a restart (linked via `domoticz
 
    > **Windows note:** the `curl.exe` that ships with Windows understands neither the `-H` header syntax above nor `--data-urlencode`. Install genuine curl (e.g. from curl.se) or run this POST from WSL/Git Bash/Linux instead. If the authorization **code expires before you get to this step** (it is valid for only a few minutes), just re-run step 5 and use the fresh code — the app registration, `client_id` and `client_secret` stay valid, so there is no need to redo the setup from the beginning.
 
+   > **Run the authorization on the bridge host.** The resulting `refresh_token` is meant for the machine that actually runs the bridge — do the one-time authorization and the token exchange there (e.g. on the Pi itself, over SSH), and copy the `refresh_token` straight into that machine's `config.json`. Authorizing on a different machine (e.g. your Windows desktop) and pasting the token over afterwards is the most common cause of a bridge that starts fine but never gets a valid token.
+
 > **Token rotation:** the bridge renews the access token itself using the refresh token. Onecta rotates the refresh token on every refresh — the bridge automatically writes the new token back to `config.json`. Consequences:
 > - Only **one** consumer may use these credentials. A second script/app using the same `client_id`/`refresh_token` invalidates the token for the other. (The Onecta phone app is unaffected — it has its own session.)
 > - Never keep working copies of `config.json` elsewhere: restoring an old copy after a rotation kills the token and forces a full re-authorization.
