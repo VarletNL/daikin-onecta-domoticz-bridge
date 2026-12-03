@@ -44,6 +44,8 @@ Existing devices are recognized and reused after a restart (linked via `domoticz
    https://idp.onecta.daikineurope.com/v1/oidc/authorize?response_type=code&client_id=<CLIENT_ID>&redirect_uri=<REDIRECT_URI>
    ```
 
+   - **The `redirect_uri` in this URL must be percent-encoded**, e.g. `https://example.com/` becomes `https%3A%2F%2Fexample.com%2F` (in a shell, `urlencode`/`jq -rn '@uri'` or any online encoder does this). The IdP compares the value **exactly** against the URI registered on the app — scheme, host and trailing slash must all match, and an unencoded URL (`:` and `/` bare) is rejected with `invalid_request: "The redirect URI ... did not match a registered redirect URI"`. Register the URI in the developer portal with the full `https://` scheme for the same reason.
+
    - On the permission page, **tick the consent checkbox** (you are granting this app access to your devices) and click **I agree**.
    - The browser is redirected to your `redirect_uri` with `?code=st2.s.…` (or `&code=…`) appended to the URL. **Copy the entire `code` value from the address bar** — the page itself may show an error; that does not matter, only the URL counts.
 6. **Exchange the code for a refresh token** (one POST, within minutes — the code expires quickly):
@@ -59,6 +61,8 @@ Existing devices are recognized and reused after a restart (linked via `domoticz
    ```
 
    The JSON response contains a `refresh_token` — copy it into `config.json` (Step 3).
+
+   > **Windows note:** the `curl.exe` that ships with Windows understands neither the `-H` header syntax above nor `--data-urlencode`. Install genuine curl (e.g. from curl.se) or run this POST from WSL/Git Bash/Linux instead. If the authorization **code expires before you get to this step** (it is valid for only a few minutes), just re-run step 5 and use the fresh code — the app registration, `client_id` and `client_secret` stay valid, so there is no need to redo the setup from the beginning.
 
 > **Token rotation:** the bridge renews the access token itself using the refresh token. Onecta rotates the refresh token on every refresh — the bridge automatically writes the new token back to `config.json`. Consequences:
 > - Only **one** consumer may use these credentials. A second script/app using the same `client_id`/`refresh_token` invalidates the token for the other. (The Onecta phone app is unaffected — it has its own session.)
