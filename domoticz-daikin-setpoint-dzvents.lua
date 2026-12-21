@@ -1,6 +1,13 @@
--- Daikin Setpoint/On-Off/Mode/Fan -> Bridge relay (v4.0)
--- Writes changes made to the Daikin devices to /tmp/daikin-pending.jsonl;
+-- Daikin Setpoint/On-Off/Mode/Fan -> Bridge relay (v4.1)
+-- Writes changes made to the Daikin devices to the bridge's pending file;
 -- the bridge reads that file and pushes the change to Onecta.
+--
+-- PENDING below must point to the SAME file as `pending_file` in the
+-- bridge's config.json (default: ~/temp/daikin-pending.jsonl, expanded
+-- from the user that runs the bridge). On this Pi that is
+-- /home/pi/daikin-bridge/temp/daikin-pending.jsonl — adjust both sides
+-- to one shared path, NOT /tmp: Domoticz (often root/container) and the
+-- bridge (regular user) may not share /tmp consistently.
 --
 -- MANDATORY CUSTOMIZATION: fill in your own device names below. Each
 -- Onecta unit yields 4 devices in Domoticz: Setpoint, On/Off, Mode,
@@ -10,7 +17,7 @@
 -- Device-name suffix rules: setpoint (backwards compatible: without
 -- suffix = setpoint), onoff, mode (value = selector level 10..50).
 
-local PENDING = '/tmp/daikin-pending.jsonl'
+local PENDING = '/home/pi/daikin-bridge/temp/daikin-pending.jsonl'
 
 local DEVICES = {
     'Daikin Living Room Setpoint',

@@ -437,6 +437,11 @@ def push_to_domoticz(u, skip=()):
 
 PENDING = cfg.get("pending_file",
                   os.path.join(os.path.expanduser("~"), "temp", "daikin-pending.jsonl"))
+# NOTE: the dzVents relay script (domoticz-daikin-setpoint-dzvents.lua) writes
+# to its own hardcoded PENDING path — both MUST point to the same file.
+# Use a shared stable path (e.g. /home/pi/daikin-bridge/temp/daikin-pending.jsonl)
+# set explicitly in config.json (pending_file) AND in the dzVents script;
+# avoid /tmp (Domoticz/root vs bridge/user may not share it consistently).
 
 
 def ensure_pending():

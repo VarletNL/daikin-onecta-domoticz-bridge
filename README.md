@@ -41,7 +41,7 @@ Existing devices are recognized and reused after a restart (linked via `domoticz
 5. **Run the one-time authorization (authorization-code flow).** Build this URL, replacing `<CLIENT_ID>` and `<REDIRECT_URI>` (URL-encoded) with your own values, open it in a browser and log in with your Daikin/Onecta account:
 
    ```
-   https://idp.onecta.daikineurope.com/v1/oidc/authorize?response_type=code&client_id=<CLIENT_ID>&redirect_uri=<REDIRECT_URI>
+   https://idp.onecta.daikineurope.com/v1/oidc/authorize?response_type=code&scope=openid%20onecta:basic.integration%20offline_access&client_id=<CLIENT_ID>&redirect_uri=<REDIRECT_URI>
    ```
 
    - **The `redirect_uri` in this URL must be percent-encoded**, e.g. `https://example.com/` becomes `https%3A%2F%2Fexample.com%2F` (in a shell, `urlencode`/`jq -rn '@uri'` or any online encoder does this). The IdP compares the value **exactly** against the URI registered on the app — scheme, host and trailing slash must all match, and an unencoded URL (`:` and `/` bare) is rejected with `invalid_request: "The redirect URI ... did not match a registered redirect URI"`. Register the URI in the developer portal with the full `https://` scheme for the same reason.
@@ -121,7 +121,7 @@ The log also exists as a file: `~/daikin-bridge/bridge.log`.
 
 ### Step 6 — Writes from Domoticz (dzVents relay)
 
-The bridge reads changes from a pending file (`/tmp/daikin-pending.jsonl`). Place the included `domoticz-daikin-setpoint-dzvents.lua` as a dzVents event in Domoticz (Setup → More options → Events → Lua → dzVents) and adjust the `DEVICES` list to match your device names.
+The bridge reads changes from a pending file (default `~/temp/daikin-pending.jsonl`, configurable via `pending_file` in `config.json`). Place the included `domoticz-daikin-setpoint-dzvents.lua` as a dzVents event in Domoticz (Setup → More options → Events → Lua → dzVents) and adjust the `DEVICES` list to match your device names. **The `PENDING` path in the dzVents script must be the same file as the bridge's `pending_file`** — use a shared, stable path (e.g. `/home/pi/daikin-bridge/temp/daikin-pending.jsonl`) in both, not `/tmp`.
 
 From then on, the Setpoint/On-Off/Mode/Fan devices work in the Domoticz UI and via dzVents/HTTP-direct, and the bridge pushes the change to Onecta.
 
@@ -132,7 +132,7 @@ From then on, the Setpoint/On-Off/Mode/Fan devices work in the Domoticz UI and v
 | `Token refresh failed (401)` | refresh token expired/revoked → authorize again (step 1) and replace the `refresh_token` |
 | `Token refresh failed (4xx)` | check `client_id`/`client_secret` |
 | Devices are not created | check `domoticz_hw_idx`, Domoticz credentials, and whether the hardware entry exists |
-| Setpoint does "nothing" | the change is not reaching `/tmp/daikin-pending.jsonl` → dzVents script not active or device names do not match exactly |
+| Setpoint does "nothing" | the change is not reaching the pending file → dzVents script not active, device names do not match exactly, or the `PENDING` paths in the dzVents script and the bridge's `pending_file` config differ |
 | Change pushed but unit doesn't follow | check `bridge.log` — Onecta sometimes accepts writes on a unit that is not in the right mode (e.g. fan fix requires mode set to "fan") |
 | 429 in the log | increase the poll interval (e.g. 900 s) or remove a second Onecta consumer |
 
